@@ -19,6 +19,7 @@ pub type AddressType = *mut ::libc::c_void;
         ),
         all(target_arch = "x86", target_env = "gnu"),
         all(target_arch = "riscv64", target_env = "gnu"),
+        all(target_arch = "e2k", target_env = "gnu"),
     ),
 ))]
 use libc::user_regs_struct;
@@ -138,7 +139,8 @@ libc_enum! {
         #[cfg(all(target_os = "linux", not(any(target_arch = "mips",
                                                target_arch = "mips32r6",
                                                target_arch = "mips64",
-                                               target_arch = "mips64r6"))))]
+                                               target_arch = "mips64r6",
+                                               target_arch = "e2k"))))]
         PTRACE_PEEKSIGINFO,
         #[cfg(all(target_os = "linux", target_env = "gnu",
                   any(target_arch = "x86", target_arch = "x86_64")))]
@@ -189,6 +191,7 @@ libc_enum! {
                 target_arch = "x86",
                 target_arch = "aarch64",
                 target_arch = "riscv64",
+                target_arch = "e2k",
             )
         ),
         all(
@@ -220,6 +223,7 @@ libc_enum! {
                 target_arch = "x86",
                 target_arch = "aarch64",
                 target_arch = "riscv64",
+                target_arch = "e2k",
             )
         ),
         all(
@@ -254,6 +258,7 @@ pub unsafe trait RegisterSet {
                 target_arch = "x86",
                 target_arch = "aarch64",
                 target_arch = "riscv64",
+                target_arch = "e2k",
             )
         ),
         all(
@@ -279,6 +284,7 @@ pub mod regset {
     /// Floating-point registers.
     pub enum NT_PRFPREG {}
 
+    #[cfg(not(target_arch = "e2k"))]
     unsafe impl RegisterSet for NT_PRFPREG {
         const VALUE: RegisterSetValue = RegisterSetValue::NT_PRFPREG;
         #[cfg(any(target_arch = "x86", target_arch = "x86_64"))]
@@ -371,7 +377,8 @@ pub fn getregs(pid: Pid) -> Result<user_regs_struct> {
             target_arch = "aarch64",
             any(target_env = "gnu", target_env = "musl")
         ),
-        all(target_arch = "riscv64", target_env = "gnu")
+        all(target_arch = "riscv64", target_env = "gnu"),
+        all(target_arch = "e2k", target_env = "gnu")
     )
 ))]
 pub fn getregs(pid: Pid) -> Result<user_regs_struct> {
@@ -388,7 +395,8 @@ pub fn getregs(pid: Pid) -> Result<user_regs_struct> {
                 target_arch = "x86_64",
                 target_arch = "x86",
                 target_arch = "aarch64",
-                target_arch = "riscv64"
+                target_arch = "riscv64",
+                target_arch = "e2k",
             )
         ),
         all(target_env = "musl", target_arch = "aarch64")
@@ -453,9 +461,10 @@ pub fn setregs(pid: Pid, regs: user_regs_struct) -> Result<()> {
     any(
         all(
             target_env = "gnu",
-            any(target_arch = "aarch64", target_arch = "riscv64")
+            any(target_arch = "aarch64", target_arch = "riscv64", target_arch = "e2k")
         ),
         all(target_env = "musl", target_arch = "aarch64")
+
     )
 ))]
 pub fn setregs(pid: Pid, regs: user_regs_struct) -> Result<()> {
@@ -472,7 +481,8 @@ pub fn setregs(pid: Pid, regs: user_regs_struct) -> Result<()> {
                 target_arch = "x86_64",
                 target_arch = "x86",
                 target_arch = "aarch64",
-                target_arch = "riscv64"
+                target_arch = "riscv64",
+                target_arch = "e2k"
             )
         ),
         all(target_env = "musl", target_arch = "aarch64")
